@@ -91,7 +91,7 @@ iframe{border:0;border-radius:13px;flex:1;min-height:0;width:100%}
 </div></div>
 <audio id="au" preload="none"></audio>
 <script>
-const PAD_VER='202612271935';const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
+const PAD_VER='202612271940';const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
 // 背景：国外风景按时段轮换（Unsplash免署名）+动态光照
 const BG={
  dawn:'photo-1507525428034-b723cf961d3e',   // 海边日出
@@ -210,14 +210,24 @@ au.onplay=()=>$('#playBtn').textContent='⏸';au.onpause=()=>$('#playBtn').textC
 $('#vol').oninput=e=>au.volume=e.target.value/100;au.volume=.85;
 au.ontimeupdate=()=>{if(au.duration)$('#prog').value=au.currentTime/au.duration*100;};
 $('#prog').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration;};
-let todos=JSON.parse(localStorage.getItem('todos')||'[]');
-if(new Date()<=new Date('2026-12-28T23:59:59')&&!todos.some(t=>t.id==='eason-mow-20261228'))todos.unshift({id:'eason-mow-20261228',text:'明天（12月28日）Eason 除草',done:false});
-function renderTodos(){$('#todoList').innerHTML=todos.length?todos.map((t,i)=>`<div class="ti ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${i})"><span>${t.text}</span></div>`).join(''):'<div class="ti">还没有待办，在下面加一件</div>';
- localStorage.setItem('todos',JSON.stringify(todos));}
-function toggleTodo(i){todos[i].done=!todos[i].done;renderTodos();}
+let todos=JSON.parse(localStorage.getItem('todos')||'[]').filter(t=>t.id!=='eason-mow-20261228');
+let remoteTodos=[],todoDone=JSON.parse(localStorage.getItem('todoDone')||'{}');
+function allTodos(){const seen=new Set(),out=[];
+ for(const t of remoteTodos){const k=t.id||t.text;if(seen.has(k))continue;seen.add(k);
+  out.push({id:t.id,text:t.text,done:t.id in todoDone?todoDone[t.id]:!!t.done,remote:true});}
+ for(const t of todos){const k=t.id||t.text;if(seen.has(k))continue;seen.add(k);out.push(t);}
+ return out;}
+function renderTodos(){const list=allTodos();
+ $('#todoList').innerHTML=list.length?list.map((t,i)=>`<div class="ti ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${i})"><span>${t.text}</span></div>`).join(''):'<div class="ti">还没有待办，在下面加一件</div>';
+ localStorage.setItem('todos',JSON.stringify(todos));localStorage.setItem('todoDone',JSON.stringify(todoDone));}
+function toggleTodo(i){const t=allTodos()[i];if(!t)return;
+ if(t.remote){todoDone[t.id]=!t.done;}else{const lt=todos.find(x=>(x.id||x.text)===(t.id||t.text));if(lt)lt.done=!lt.done;}
+ renderTodos();}
 function addTodo(){const v=$('#todoIn').value.trim();if(!v)return;todos.push({text:v,done:false});$('#todoIn').value='';renderTodos();}
 $('#todoAdd').onclick=addTodo;$('#todoIn').onkeydown=e=>{if(e.key==='Enter')addTodo();};
-renderTodos();
+async function loadRemoteTodos(){try{const r=await fetch('todos.json?v='+Date.now(),{cache:'no-store'});
+ if(r.ok){const d=await r.json();if(Array.isArray(d)){remoteTodos=d;renderTodos();}}}catch(e){}}
+renderTodos();loadRemoteTodos();setInterval(loadRemoteTodos,5*60*1000);
 let lock=null;$('#wake').onclick=async()=>{try{
  if(lock){await lock.release();lock=null;$('#wake').classList.remove('on');$('#wake').textContent='保持常亮';}
  else{lock=await navigator.wakeLock.request('screen');$('#wake').classList.add('on');$('#wake').textContent='常亮中';}
@@ -244,5 +254,5 @@ async function checkUpdate(){try{
  if(m&&m[1]!==PAD_VER){const b=$('#updBtn');b.textContent='⬆ 有新版，点我更新';
   if(!sessionStorage.getItem('autoUpd'+m[1])){sessionStorage.setItem('autoUpd'+m[1],'1');setTimeout(hardReload,1500);}}
 }catch(e){}}
-setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);
+setTimeout(checkUpdate,8000);setInterval(()=>{checkUpdate();loadRemoteTodos();},5*60*1000);
 </script></body></html>
