@@ -91,7 +91,7 @@ iframe{border:0;border-radius:13px;flex:1;min-height:0;width:100%}
 </div></div>
 <audio id="au" preload="none"></audio>
 <script>
-const PAD_VER='202612271930';const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
+const PAD_VER='202612271935';const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
 // 背景：国外风景按时段轮换（Unsplash免署名）+动态光照
 const BG={
  dawn:'photo-1507525428034-b723cf961d3e',   // 海边日出
@@ -211,6 +211,7 @@ $('#vol').oninput=e=>au.volume=e.target.value/100;au.volume=.85;
 au.ontimeupdate=()=>{if(au.duration)$('#prog').value=au.currentTime/au.duration*100;};
 $('#prog').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration;};
 let todos=JSON.parse(localStorage.getItem('todos')||'[]');
+if(new Date()<=new Date('2026-12-28T23:59:59')&&!todos.some(t=>t.id==='eason-mow-20261228'))todos.unshift({id:'eason-mow-20261228',text:'明天（12月28日）Eason 除草',done:false});
 function renderTodos(){$('#todoList').innerHTML=todos.length?todos.map((t,i)=>`<div class="ti ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${i})"><span>${t.text}</span></div>`).join(''):'<div class="ti">还没有待办，在下面加一件</div>';
  localStorage.setItem('todos',JSON.stringify(todos));}
 function toggleTodo(i){todos[i].done=!todos[i].done;renderTodos();}
