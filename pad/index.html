@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>家庭中控看板</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0a1428">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff}
+#bg{position:fixed;inset:0;background:url(https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Yarra_River_%26_City_Skyline.jpg/1280px-Yarra_River_%26_City_Skyline.jpg) center/cover no-repeat;transition:filter 2s}
+#tint{position:fixed;inset:0;pointer-events:none;transition:background 2s}
+#sun{position:fixed;width:64px;height:64px;border-radius:50%;pointer-events:none;transition:all 2s;filter:blur(1px)}
+#app{position:relative;height:100dvh;display:grid;grid-template-rows:1fr 58px;padding:10px 12px 8px;gap:8px}
+main{display:grid;grid-template-columns:1fr 300px;gap:10px;min-height:0}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+.card{background:rgba(10,18,36,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:10px 14px}
+#clock{font-size:min(11vh,92px);font-weight:800;line-height:1;letter-spacing:1px}
+#clock b{color:#f5b43c}
+#greet{font-size:20px;margin-top:4px}
+.btns{display:flex;gap:8px;margin-top:8px}
+button{border:0;border-radius:999px;padding:7px 16px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;cursor:pointer}
+button.on{background:#f5b43c;color:#222}
+#weather{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.city .nm{font-size:19px;font-weight:700}.city .tp{font-size:42px;font-weight:800}
+.city .sub{font-size:13px;opacity:.9}.city .fc{display:grid;grid-template-columns:repeat(6,1fr);font-size:12px;text-align:center;margin-top:6px;gap:2px}
+.tabs{display:flex;gap:8px}
+#panel{flex:1;min-height:0;overflow:hidden}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;cursor:pointer}
+.st:active,.st.playing{background:rgba(245,180,60,.35)}
+.st .t{font-size:17px;font-weight:700}.st .d{font-size:12px;opacity:.85}
+.ep{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);margin-bottom:6px;cursor:pointer;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep.playing{background:rgba(245,180,60,.35)}
+#cal h3,#todo h3{font-size:18px;margin-bottom:6px}
+#cal table{width:100%;text-align:center;font-size:15px;border-collapse:collapse}
+#cal td{padding:3px 0}#cal .today{background:#f5b43c;color:#222;border-radius:50%;font-weight:800}
+#todo{flex:1;min-height:0;display:flex;flex-direction:column}
+#todoList{flex:1;overflow-y:auto;min-height:0}
+.ti{display:flex;gap:8px;align-items:center;padding:7px 4px;font-size:16px}
+.ti.done span{text-decoration:line-through;opacity:.55}
+.ti input{width:20px;height:20px}
+.add{display:flex;gap:6px;margin-top:6px}
+.add input{flex:1;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:8px 14px;font-size:15px;min-width:0}
+.add button{background:#f5b43c;color:#222;font-weight:700}
+#bar{display:flex;align-items:center;gap:14px;background:rgba(10,18,36,.65);backdrop-filter:blur(10px);border-radius:16px;padding:6px 16px;border:1px solid rgba(255,255,255,.16)}
+#playBtn{width:44px;height:44px;border-radius:50%;background:#f5b43c;color:#222;font-size:19px;flex:none}
+#now{flex:1;min-width:0}#now .t{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now .d{font-size:12px;opacity:.85}
+#prog{flex:1;accent-color:#f5b43c}#vol{width:110px;accent-color:#f5b43c}
+.credit{position:fixed;right:8px;bottom:66px;font-size:10px;opacity:.55;z-index:2}
+@media(max-height:640px){#clock{font-size:64px}.city .tp{font-size:32px}#greet{font-size:16px}}
+</style></head><body>
+<div id="bg"></div><div id="tint"></div><div id="sun"></div>
+<div id="app"><main>
+<div class="col">
+ <div class="card"><div id="clock">--:--</div><div id="greet">家庭中控看板</div>
+ <div class="btns"><button id="wake">保持常亮</button><button id="wxBtn">刷新天气</button></div></div>
+ <div id="weather"></div>
+ <div class="card" id="panel">
+  <div class="tabs"><button data-tab="radio" class="on">广播</button><button data-tab="pod">陶白白播客</button><button data-tab="music">音乐</button></div>
+  <div id="tabBody" style="margin-top:10px"></div>
+ </div>
+</div>
+<div class="col">
+ <div class="card" id="cal"></div>
+ <div class="card" id="todo"><h3>待办事项</h3><div id="todoList"></div>
+ <div class="add"><input id="todoIn" placeholder="加一件待办…"><button id="todoAdd">添加</button></div></div>
+</div>
+</main>
+<div id="bar"><button id="playBtn">▶</button>
+ <div id="now"><div class="t">选个电台或一集播客开始听</div><div class="d">声音经 Pad 蓝牙连到家里音箱</div></div>
+ <input id="prog" type="range" min="0" max="100" value="0" style="display:none">
+ <span>🔊</span><input id="vol" type="range" min="0" max="100" value="85">
+</div></div>
+<div class="credit">背景：墨尔本 Yarra River &amp; City Skyline，Donaldytong，CC BY-SA 3.0</div>
+<audio id="au" preload="none"></audio>
+<script>
+const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null;
+// 时钟+动态光照
+function tick(){const n=new Date(),h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0');
+ $('#clock').innerHTML=h+'<b>:</b>'+m;
+ const g=h<5?'夜深了':h<9?'早上好':h<12?'上午好':h<14?'中午好':h<18?'下午好':h<22?'晚上好':'夜深了';
+ const wd='日一二三四五六'[n.getDay()];
+ $('#greet').textContent=`${g} · ${n.getMonth()+1}月${n.getDate()}日 星期${wd}`;
+ const t=h+n.getMinutes()/60;let f,tint,sunBg,op=1;
+ if(t<5.5){f='brightness(.45) saturate(.8)';tint='linear-gradient(rgba(4,10,40,.55),rgba(4,10,40,.25))';sunBg='radial-gradient(circle,#e8ecf5,#aab6d8)';}
+ else if(t<8){f='brightness(.85) sepia(.35)';tint='linear-gradient(rgba(255,150,60,.28),rgba(255,180,90,.05))';sunBg='radial-gradient(circle,#ffd98a,#ff9a3c)';}
+ else if(t<16.5){f='brightness(1.05)';tint='linear-gradient(rgba(120,180,255,.08),transparent)';sunBg='radial-gradient(circle,#fff3b0,#f5b43c)';}
+ else if(t<20.75){f='brightness(.8) sepia(.45)';tint='linear-gradient(rgba(255,110,40,.32),rgba(80,30,80,.18))';sunBg='radial-gradient(circle,#ffb35c,#ff6a2a)';}
+ else{f='brightness(.45) saturate(.85)';tint='linear-gradient(rgba(4,10,40,.55),rgba(4,10,40,.25))';sunBg='radial-gradient(circle,#e8ecf5,#aab6d8)';}
+ $('#bg').style.filter=f;$('#tint').style.background=tint;
+ const p=Math.min(1,Math.max(0,(t-5.5)/15.25)),sun=$('#sun');
+ sun.style.background=sunBg;sun.style.left=(8+p*80)+'vw';
+ sun.style.top=(t<5.5||t>20.75?8:38-Math.sin(p*Math.PI)*30)+'vh';sun.style.opacity=op;}
+tick();setInterval(tick,20000);
+// 日历
+(function(){const n=new Date(),y=n.getFullYear(),mo=n.getMonth();
+ const first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate();let h=`<h3>${y}年${mo+1}月</h3><table><tr>${'日一二三四五六'.split('').map(d=>`<td>${d}</td>`).join('')}</tr><tr>`;
+ for(let i=0;i<first;i++)h+='<td></td>';
+ for(let d=1;d<=days;d++){if((first+d-1)%7===0&&d>1)h+='</tr><tr>';
+  h+=`<td class="${d===n.getDate()?'today':''}">${d}</td>`;}
+ $('#cal').innerHTML=h+'</tr></table>';})();
+// 天气 Open-Meteo
+const CITIES=[['墨尔本',-37.81,144.96,'Australia/Melbourne'],['北海',21.48,109.12,'Asia/Shanghai'],['郑州',34.75,113.63,'Asia/Shanghai']];
+const WMO={0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',61:'小雨',63:'中雨',65:'大雨',71:'小雪',73:'中雪',75:'大雪',80:'阵雨',81:'阵雨',82:'暴雨',95:'雷阵雨',96:'雷阵雨',99:'雷阵雨'};
+async function weather(){let out=[];
+ for(const[nm,la,lo,tz]of CITIES){try{
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(tz)}&forecast_days=6`;
+  const d=await(await fetch(u)).json(),c=d.current;
+  out.push({nm,t:Math.round(c.temperature_2m),feel:Math.round(c.apparent_temperature),hum:c.relative_humidity_2m,wind:Math.round(c.wind_speed_10m),desc:WMO[c.weather_code]||'',fc:d.daily.time.map((x,i)=>[ '日一二三四五六'[new Date(x+'T12:00').getDay()],Math.round(d.daily.temperature_2m_max[i]),Math.round(d.daily.temperature_2m_min[i])])});
+ }catch(e){}}
+ if(out.length===3){localStorage.setItem('wx',JSON.stringify(out));renderWx(out);}
+ else{const c=localStorage.getItem('wx');if(c)renderWx(JSON.parse(c));}}
+function renderWx(a){$('#weather').innerHTML=a.map(c=>`<div class="card city"><div class="nm">${c.nm}</div><div class="tp">${c.t}°</div><div class="sub">${c.desc} · 体感${c.feel}° · 湿度${c.hum}% · 风${c.wind}km/h</div><div class="fc">${c.fc.map(f=>`<div>周${f[0]}<br><b>${f[1]}°</b><br>${f[2]}°</div>`).join('')}</div></div>`).join('');}
+const wxCache=localStorage.getItem('wx');if(wxCache)renderWx(JSON.parse(wxCache));
+weather();setInterval(weather,30*60*1000);$('#wxBtn').onclick=weather;
+// 广播
+const STATIONS=[
+ ['ABC Radio Melbourne','墨尔本本地 · 新闻谈话 774','https://mediaserviceslive.akamaized.net/hls/live/2038300/localmelbourne/masterhq.m3u8'],
+ ['ABC NewsRadio','澳洲新闻滚动播报','https://streaming.abc-cdn.net.au/audio/hls/newsradio.m3u8?source=web'],
+ ['triple j','ABC 青年音乐台','https://streaming.abc-cdn.net.au/audio/hls/triplejnsw.m3u8?source=web'],
+ ['ABC Classic','古典音乐','https://streaming.abc-cdn.net.au/audio/hls/classicfmvic.m3u8?source=web'],
+ ['BBC World Service','BBC 全球新闻','https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'],
+ ['中国之声','央广新闻综合','https://ngcdn002.cnr.cn/live/zgzs/index.m3u8'],
+ ['经济之声','央广财经','https://ngcdn002.cnr.cn/live/jjzs/index.m3u8'],
+ ['音乐之声','央广流行音乐','https://ngcdn001.cnr.cn/live/yyzs/index.m3u8']];
+let eps=[];
+function play(url,title,sub,isPod){cur=title;
+ $('#now').innerHTML=`<div class="t">${title}</div><div class="d">${sub||''}</div>`;
+ $('#prog').style.display=isPod?'':'none';
+ if(hls){hls.destroy();hls=null;}
+ if(url.includes('.m3u8')&&window.Hls&&Hls.isSupported()&&!au.canPlayType('application/vnd.apple.mpegurl')){
+  hls=new Hls();hls.loadSource(url);hls.attachMedia(au);}
+ else au.src=url;
+ au.play().catch(()=>{$('#now .d').textContent='播放失败，点一下再试或换个台';});
+ document.querySelectorAll('.st,.ep').forEach(e=>e.classList.toggle('playing',e.dataset.t===title));}
+function renderTab(tab){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ const b=$('#tabBody');
+ if(tab==='radio')b.innerHTML='<div class="grid">'+STATIONS.map(s=>`<div class="st" data-t="${s[0]}" onclick="play('${s[2]}','${s[0]}','${s[1]}')"><div class="t">▶ ${s[0]}</div><div class="d">${s[1]}</div></div>`).join('')+'</div>';
+ else if(tab==='music')b.innerHTML=`<div class="grid"><div class="st" onclick="location.href='spotify:'"><div class="t">▶ Spotify</div><div class="d">打开 App 听音乐</div></div><div class="st" onclick="window.open('https://open.spotify.com','_blank')"><div class="t">▶ Spotify 网页版</div><div class="d">浏览器里听</div></div></div>`;
+ else{b.innerHTML=eps.length?eps.slice(0,6).map((e,i)=>`<div class="ep" data-t="${e.t.replace(/"/g,'')}" onclick="playEp(${i})">▶ ${e.t}</div>`).join(''):'<div class="ep">播客加载中…</div>';}}
+function playEp(i){play(eps[i].u,eps[i].t,'陶白白白说了',true);}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderTab(b.dataset.tab));
+renderTab('radio');
+// 播客 RSS
+(async()=>{const feed='https://feed.xyzfm.space/uueuchhdt9hr';
+ const urls=[feed,'https://api.allorigins.win/raw?url='+encodeURIComponent(feed),'https://corsproxy.io/?url='+encodeURIComponent(feed)];
+ for(const u of urls){try{const x=await(await fetch(u)).text();
+  const doc=new DOMParser().parseFromString(x,'text/xml');
+  eps=[...doc.querySelectorAll('item')].map(it=>({t:it.querySelector('title')?.textContent||'',u:it.querySelector('enclosure')?.getAttribute('url')||''})).filter(e=>e.u);
+  if(eps.length){localStorage.setItem('eps',JSON.stringify(eps.slice(0,10)));break;}}catch(e){}}
+ if(!eps.length){const c=localStorage.getItem('eps');if(c)eps=JSON.parse(c);}
+ if(document.querySelector('[data-tab=pod]').classList.contains('on'))renderTab('pod');})();
+// 播放控制
+$('#playBtn').onclick=()=>{if(!cur){play(STATIONS[0][2],STATIONS[0][0],STATIONS[0][1]);return;}
+ au.paused?au.play():au.pause();};
+au.onplay=()=>$('#playBtn').textContent='⏸';au.onpause=()=>$('#playBtn').textContent='▶';
+$('#vol').oninput=e=>au.volume=e.target.value/100;au.volume=.85;
+au.ontimeupdate=()=>{if(au.duration)$('#prog').value=au.currentTime/au.duration*100;};
+$('#prog').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration;};
+// 待办 localStorage
+let todos=JSON.parse(localStorage.getItem('todos')||'[]');
+function renderTodos(){$('#todoList').innerHTML=todos.length?todos.map((t,i)=>`<div class="ti ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${i})"><span>${t.text}</span></div>`).join(''):'<div class="ti">还没有待办，在下面加一件</div>';
+ localStorage.setItem('todos',JSON.stringify(todos));}
+function toggleTodo(i){todos[i].done=!todos[i].done;renderTodos();}
+function addTodo(){const v=$('#todoIn').value.trim();if(!v)return;todos.push({text:v,done:false});$('#todoIn').value='';renderTodos();}
+$('#todoAdd').onclick=addTodo;$('#todoIn').onkeydown=e=>{if(e.key==='Enter')addTodo();};
+renderTodos();
+// 常亮
+let lock=null;$('#wake').onclick=async()=>{try{
+ if(lock){await lock.release();lock=null;$('#wake').classList.remove('on');$('#wake').textContent='保持常亮';}
+ else{lock=await navigator.wakeLock.request('screen');$('#wake').classList.add('on');$('#wake').textContent='常亮中';}
+}catch(e){$('#wake').textContent='常亮不可用';}};
+</script></body></html>
