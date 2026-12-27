@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>家庭中控看板</title><link rel="manifest" href="manifest.json">
+<title>家庭中控看板</title><meta name="pad-version" content="202612270806"><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a1428"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
@@ -64,7 +64,7 @@ iframe{border:0;border-radius:13px;flex:1;min-height:0;width:100%}
 <div id="app">
 <header>
  <div id="hero"><div id="clock">--:--</div><div id="greet">家庭中控看板</div>
- <div class="btns"><button id="wake">保持常亮</button><button id="wxBtn">刷新天气</button></div></div>
+ <div class="btns"><button id="wake">保持常亮</button><button id="wxBtn">刷新天气</button><button id="updBtn" style="background:#f5b43c;color:#222;font-weight:700">↻ 刷新看板</button></div></div>
  <div class="card" id="weather">天气加载中…</div>
  <div class="card" id="fortune"></div>
 </header>
@@ -91,7 +91,7 @@ iframe{border:0;border-radius:13px;flex:1;min-height:0;width:100%}
 </div></div>
 <audio id="au" preload="none"></audio>
 <script>
-const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
+const PAD_VER='202612270806';const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
 // 背景：国外风景按时段轮换（Unsplash免署名）+动态光照
 const BG={
  dawn:'photo-1507525428034-b723cf961d3e',   // 海边日出
@@ -235,4 +235,15 @@ let lock=null;$('#wake').onclick=async()=>{try{
  <div class="row">宜穿：<span class="sw" style="background:${c[1]}"></span><b>${c[0]}</b></div>
  <div class="row">宜：${g1}、${g2}</div><div class="row">不宜：${pick(bad)}</div>
  <div class="row">幸运数字 <b>${1+Math.floor(rnd()*9)}</b> · 好运方位 <b>${pick(dirs)}</b></div>`;})();
+
+// 刷新/自动更新：绕缓存重载，桌面版不用重新添加图标
+function hardReload(){const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString());}
+$('#updBtn').onclick=hardReload;
+async function checkUpdate(){try{
+ const r=await fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'});
+ const t=await r.text();const m=t.match(/PAD_VER='(\d+)'/);
+ if(m&&m[1]!==PAD_VER){const b=$('#updBtn');b.textContent='⬆ 有新版，点我更新';
+  if(!sessionStorage.getItem('autoUpd'+m[1])){sessionStorage.setItem('autoUpd'+m[1],'1');setTimeout(hardReload,1500);}}
+}catch(e){}}
+setTimeout(checkUpdate,8000);setInterval(checkUpdate,5*60*1000);
 </script></body></html>
