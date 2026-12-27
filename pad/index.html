@@ -129,7 +129,8 @@ const STATIONS=[
  ['中国之声','央广新闻综合','https://ngcdn002.cnr.cn/live/zgzs/index.m3u8'],
  ['经济之声','央广财经','https://ngcdn002.cnr.cn/live/jjzs/index.m3u8'],
  ['音乐之声','央广流行音乐','https://ngcdn001.cnr.cn/live/yyzs/index.m3u8']];
-let eps=[];
+const EPS_BUILTIN=[{"t": "Vol.086 没有自我就没有傲骨：被人选择，就容易陷入焦虑 | 直播精选", "d": "2026-12-24", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/nkycROd7eA2jRyovHtkMpFwWeu8Y.m4a"}, {"t": "Vol.085 好的爱情，是好好生活的奖励 | 直播精选", "d": "2026-12-17", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/noLs8Um0W-QaIzVclEhpJ4lCHbxi.m4a"}, {"t": "Vol.084 别沉迷虐恋，不做情绪和欲望的傀儡 | 直播精选", "d": "2026-12-10", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/nhW5MCkQFAUknI6nVDuXiBTqOTOi.m4a"}, {"t": "Vol.083 | 如何谈好恋爱part2: 看清内心的欲望和恐惧", "d": "2026-12-02", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/nkhnifut8PNrOridAeFmXirDXHfp.m4a"}, {"t": "Vol.082 | 如何谈好恋爱part1：打好感情观的基础", "d": "2026-12-01", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/nja4E8lMiIQCZ--ovJY3OXlM9sPT.m4a"}, {"t": "Vol.081 土象不是不爱你，是不敢裸奔着爱你 | 星座专场", "d": "2026-11-19", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/liJ8eZnCR0V5wVFTxlGCLoOtUnE1.m4a"}, {"t": "Vol.080 成功者买单离场，失败者念念不忘 | 直播精选", "d": "2026-11-12", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/lq9jT9dBLPmcP_N5aAhpF4dgZXAX.m4a"}, {"t": "Vol.079 爱是一种能力，不是一种运气 | 直播精选", "d": "2026-11-05", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/lnU07uoYsyd3XLJXbEugse8gsvYm.m4a"}, {"t": "Vol.078 | 过情关：爱你的人不会谴责你", "d": "2026-11-02", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/lhsi8U5WaNDOqtCGQL7eIYUA22sb.m4a"}, {"t": "Vol.077 你爱吃苦，就会有吃不完的苦 | 直播精选", "d": "2026-10-29", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/luStlxYTqb-xqk91Q2-4poiXw-3M.m4a"}, {"t": "Vol.076 为什么忠诚度在上升，恋爱体验在下降 | 直播精选", "d": "2026-10-22", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/lps5UGq3ncnlHq8yDF5wIIDsKufm.m4a"}, {"t": "Vol.075 经典案例 | 关系、爱与欲：长久的感情，缺一不可", "d": "2026-10-20", "u": "https://media.xyzcdn.net/685a82add7a729ea9ef0c577/lnO-MIV-_B8qQ4A84wkFllqebzQh.m4a"}];
+let eps=EPS_BUILTIN.slice();
 function play(url,title,sub,isPod){cur=title;
  $('#now').innerHTML=`<div class="t">${title}</div><div class="d">${sub||''}</div>`;
  $('#prog').style.display=isPod?'':'none';
@@ -142,8 +143,9 @@ function play(url,title,sub,isPod){cur=title;
 function renderTab(tab){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  const b=$('#tabBody');
  if(tab==='radio')b.innerHTML='<div class="grid">'+STATIONS.map(s=>`<div class="st" data-t="${s[0]}" onclick="play('${s[2]}','${s[0]}','${s[1]}')"><div class="t">▶ ${s[0]}</div><div class="d">${s[1]}</div></div>`).join('')+'</div>';
- else if(tab==='music')b.innerHTML=`<div class="grid"><div class="st" onclick="location.href='spotify:'"><div class="t">▶ Spotify</div><div class="d">打开 App 听音乐</div></div><div class="st" onclick="window.open('https://open.spotify.com','_blank')"><div class="t">▶ Spotify 网页版</div><div class="d">浏览器里听</div></div></div>`;
- else{b.innerHTML=eps.length?eps.slice(0,6).map((e,i)=>`<div class="ep" data-t="${e.t.replace(/"/g,'')}" onclick="playEp(${i})">▶ ${e.t}</div>`).join(''):'<div class="ep">播客加载中…</div>';}}
+ else if(tab==='music')b.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><button onclick="spLoad('37i9dQZF1DWWQRwui0ExPn',this)" class="spBtn on">lofi beats</button><button onclick="spLoad('37i9dQZF1DX0SM0LYsmbMT',this)" class="spBtn">Jazz Vibes</button><span style="font-size:12px;opacity:.85">点播放器右上角登录 Spotify 后完整播放，未登录只能听30秒预览</span><button style="margin-left:auto;padding:5px 12px;font-size:13px" onclick="location.href='spotify:'">打开 App</button></div><iframe id="spFrame" src="https://open.spotify.com/embed/playlist/37i9dQZF1DWWQRwui0ExPn?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border-radius:12px"></iframe>`;
+ else{b.innerHTML=eps.slice(0,6).map((e,i)=>`<div class="ep" data-t="${e.t.replace(/"/g,'')}" onclick="playEp(${i})">▶ ${e.t} <span style="opacity:.65;font-size:12px">${e.d||''}</span></div>`).join('')+'<div style="font-size:11px;opacity:.6;margin-top:2px">陶白白白说了 · 数据更新于2026-12-27，后台自动刷新新集</div>';}}
+function spLoad(id,btn){document.querySelectorAll('.spBtn').forEach(x=>x.classList.remove('on'));btn.classList.add('on');document.getElementById('spFrame').src='https://open.spotify.com/embed/playlist/'+id+'?utm_source=generator&theme=0';}
 function playEp(i){play(eps[i].u,eps[i].t,'陶白白白说了',true);}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderTab(b.dataset.tab));
 renderTab('radio');
@@ -152,9 +154,8 @@ renderTab('radio');
  const urls=[feed,'https://api.allorigins.win/raw?url='+encodeURIComponent(feed),'https://corsproxy.io/?url='+encodeURIComponent(feed)];
  for(const u of urls){try{const x=await(await fetch(u)).text();
   const doc=new DOMParser().parseFromString(x,'text/xml');
-  eps=[...doc.querySelectorAll('item')].map(it=>({t:it.querySelector('title')?.textContent||'',u:it.querySelector('enclosure')?.getAttribute('url')||''})).filter(e=>e.u);
-  if(eps.length){localStorage.setItem('eps',JSON.stringify(eps.slice(0,10)));break;}}catch(e){}}
- if(!eps.length){const c=localStorage.getItem('eps');if(c)eps=JSON.parse(c);}
+  const fresh=[...doc.querySelectorAll('item')].map(it=>({t:it.querySelector('title')?.textContent||'',d:'',u:it.querySelector('enclosure')?.getAttribute('url')||''})).filter(e=>e.u);
+  if(fresh.length){eps=fresh;break;}}catch(e){}}
  if(document.querySelector('[data-tab=pod]').classList.contains('on'))renderTab('pod');})();
 // 播放控制
 $('#playBtn').onclick=()=>{if(!cur){play(STATIONS[0][2],STATIONS[0][0],STATIONS[0][1]);return;}
