@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>家庭中控看板</title><meta name="pad-version" content="202612270806"><link rel="manifest" href="manifest.json">
+<title>家庭中控看板</title><meta name="pad-version" content="202612271930"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><link rel="manifest" href="manifest-v3.json?v=202612271930">
 <meta name="theme-color" content="#0a1428"><meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=202612271930"><link rel="apple-touch-icon" href="icon.svg?v=202612271930">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -91,7 +91,7 @@ iframe{border:0;border-radius:13px;flex:1;min-height:0;width:100%}
 </div></div>
 <audio id="au" preload="none"></audio>
 <script>
-const PAD_VER='202612270812';const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
+const PAD_VER='202612271930';const $=s=>document.querySelector(s),au=$('#au');let hls=null,cur=null,wxCode=0;
 // 背景：国外风景按时段轮换（Unsplash免署名）+动态光照
 const BG={
  dawn:'photo-1507525428034-b723cf961d3e',   // 海边日出
@@ -156,9 +156,7 @@ const STATIONS=[
  ['BBC World Service','BBC 全球新闻 · 英音清晰','https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'],
  ['ABC Classic','古典音乐 · 放松背景','https://streaming.abc-cdn.net.au/audio/hls/classicfmvic.m3u8?source=web'],
  ['中国之声','央广新闻综合','https://ngcdn002.cnr.cn/live/zgzs/index.m3u8'],
- ['音乐之声','央广流行音乐','https://ngcdn001.cnr.cn/live/yyzs/index.m3u8'],
- ['经济之声','央广财经','https://ngcdn003.cnr.cn/live/jjzs/index.m3u8'],
- ['triple j','ABC 青年音乐台','https://streaming.abc-cdn.net.au/audio/hls/triplejnsw.m3u8?source=web']];
+ ['音乐之声','央广流行音乐','https://ngcdn001.cnr.cn/live/yyzs/index.m3u8']];
 const ENGLISH=[
  ['VOA Learning English','★练语感首选 · 慢速简单英语新闻','https://voa-ingest.akamaized.net/hls/live/2035234/160_342L/playlist.m3u8'],
  ['BBC 6 Minute English','★练语感 · 6分钟慢速对话，点开播最新一集','feed:https://podcasts.files.bbci.co.uk/p02pc9tn.rss'],
